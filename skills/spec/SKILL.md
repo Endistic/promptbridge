@@ -40,6 +40,7 @@ repo (Glob/Grep for the obvious files), fill the `slot_schema`:
   server uses this to decide what to confirm.
 - Omit slots you know nothing about. Do not invent requirements to look complete.
 - Use glossary `term_en` names and real file paths you found.
+- For `bug_fix`, fill `cause` only if the cause is already known (the user said it, or the code shows it).
 - If `task_type` is clearly wrong (e.g. the user describes a bug but it guessed `feature`), pass the right
   one to `pb_clarify`.
 
@@ -64,16 +65,46 @@ Call `pb_compile(spec_id)`. Then show the user:
 
 1. A 2–3 line summary in their language, following `summary_instruction`.
 2. The assumptions, if any, as a short list in their language — these are the things they should check.
-3. The English spec in a ```markdown code block, so they can glance at it.
+3. The route: model and effort from `route`, with `route.reason` translated to their language
+   (e.g. "จะให้ Opus · effort xhigh ทำ — เพราะแตะส่วน auth"). If `model_alias` is null, say it runs here
+   in this session.
+4. The English spec in a ```markdown code block, so they can glance at it.
 
-Then ask with AskUserQuestion: **ลงมือเลย / แก้ไข spec / ยกเลิก** (in their language).
+Then ask with AskUserQuestion: **ลงมือเลย / แก้ไข spec / เปลี่ยน model/effort / ยกเลิก** (in their language).
+"Change model/effort" → offer sonnet or opus and medium / high / xhigh (never `max`), then confirm again.
+
+If `route` is missing (older server), pick it yourself from this table — first row that matches wins.
+Files = items in the `files` slot; 0 files means unknown size, not small.
+
+| # | When | model | effort |
+| --- | --- | --- | --- |
+| 1 | task_type `explain` | none — run in this session | — |
+| 2 | any slot mentions auth, security, payment/money, production, migration or delete | opus | xhigh |
+| 3 | `bug_fix` without a `cause` slot | opus | xhigh |
+| 4 | `refactor` with 3+ files | opus | xhigh |
+| 5 | `test`, or `bug_fix` with a `cause` | sonnet | high |
+| 6 | 1–2 files (feature or refactor) | sonnet | medium |
+| 7 | `feature` (0 or 3+ files) | opus | high |
+| 8 | anything else | sonnet | medium |
+
+Model ids: sonnet = `claude-sonnet-5-5`, opus = `claude-opus-5-5`. Effort is never above `xhigh`.
 
 If `validation.warnings` mentions untranslated text, fix the slot and compile again before showing it.
 
 ### 5. Do the work
-- **Approve** → treat `spec_markdown` as your task and carry it out. Follow its "How to work" section.
-  Follow `reflect_instruction` for everything you say along the way: plans, questions and the final
-  report are in the user's language; code stays as-is.
+- **Approve** → carry out `spec_markdown` with the approved route:
+  - `model_alias` null → do it yourself in this session.
+  - In Orca (you have the `orca` CLI and an Orca session id) → start a worker with the spec as its task:
+    pipe `spec_markdown` into `orca orchestration worker-start --from <your session id> --spec-file -
+    --worktree current --agent claude --model <model_id> --effort <effort>`, wait for its `worker_done`,
+    and report the result.
+  - In plain Claude Code → the **Agent** tool with `model` = the alias (`sonnet`/`opus`), `effort`, and
+    `spec_markdown` plus `reflect_instruction` as the prompt; then report its result.
+  - If the agent cannot be started (model unavailable, no subagent support, the call fails) → do the work
+    yourself in this session and tell the user, in their language, that the route could not be applied.
+
+  Whoever does the work follows the spec's "How to work" section and `reflect_instruction`: plans,
+  questions and the final report are in the user's language; code stays as-is.
 - **Edit** → apply the user's change to the spec (they may describe it in their language; you update the
   English), show the updated summary, confirm again. Record it as `edited` in step 6.
 - **Cancel** → call `pb_save(outcome="rejected")` and stop.

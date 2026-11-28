@@ -12,6 +12,7 @@ questions:
   location: ¿Dónde ocurre? ¿En qué pantalla, endpoint o comando?
   repro: ¿Cómo se reproduce? (pasos)
   error_log: ¿Hay algún mensaje de error? Pégalo tal cual.
+  cause: ¿Ya sabes qué lo causa? Si es así, descríbelo brevemente.
   acceptance: ¿Cuándo se considera terminado? ¿Cómo lo comprobamos?
   behavior: ¿Qué debe ver y obtener el usuario o quien hace la llamada?
   edge_cases: ¿Qué debe pasar en casos inusuales (entrada vacía, fallo de la API, límites)?

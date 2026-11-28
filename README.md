@@ -117,13 +117,28 @@ Hand-written question phrasing ships for 11 locales. Pass the code as `locale` (
 
 Any other language (Vietnamese, Indonesian, German, Traditional Chinese `zh-TW`, …) still works: promptbridge uses English phrasing and tells the host model to ask and reply in that language. Task types are guessed from keywords in all 11 languages. Adding a language is one YAML file — see [CONTRIBUTING.md](CONTRIBUTING.md#add-a-language).
 
+## Model routing
+
+`pb_compile` also suggests who should do the work: `route` picks the model and reasoning effort from the task type, how many files are listed, and risk words (auth, security, payment, production, migration, delete). `/spec` shows it in the approval step, you can change it, and the spec then runs in a new agent with that model and effort.
+
+| When (first match wins) | Model | Effort |
+| --- | --- | --- |
+| `explain` | none — runs in the current session | — |
+| risk word, `bug_fix` with unknown cause, or `refactor` across 3+ files | Opus | xhigh |
+| `test`, or `bug_fix` with a known cause | Sonnet | high |
+| 1–2 files | Sonnet | medium |
+| `feature` | Opus | high |
+| anything else | Sonnet | medium |
+
+Effort never goes above `xhigh`.
+
 ## MCP tools
 
 | Tool | Purpose |
 | --- | --- |
 | `pb_capture` | Start from the user's raw request: guess task type, match glossary, scan the repo |
 | `pb_clarify` | Decide which questions to ask (max 3 per round, max 2 rounds) |
-| `pb_compile` | Render the English spec; unconfirmed guesses become Assumptions |
+| `pb_compile` | Render the English spec; unconfirmed guesses become Assumptions. Also returns `route`: the suggested model and effort (max `xhigh`) for the agent that does the work |
 | `pb_save` | Record accepted / edited / rejected; suggest glossary terms from edits |
 | `pb_glossary` | List / add / remove terms (personal or repo scope) |
 | `pb_library` | Search specs that worked before |

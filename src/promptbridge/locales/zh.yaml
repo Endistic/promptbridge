@@ -12,6 +12,7 @@ questions:
   location: 问题出现在哪里——哪个页面、哪个 API 或哪个命令？
   repro: 怎样操作才能复现这个问题？（步骤）
   error_log: 有报错信息吗？请直接粘贴原文。
+  cause: 已经知道原因了吗？如果知道，请简单说明。
   acceptance: 怎样才算完成？如何验证？
   behavior: 用户或调用方应该看到什么、得到什么？
   edge_cases: 遇到异常情况（输入为空、API 故障、超出限制）时应该怎么处理？

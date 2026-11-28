@@ -203,3 +203,44 @@ def test_ponytail_detected_via_agents_md(tmp_path, monkeypatch):
     on = compile_spec(t, slots, load_locale("en"), cwd=repo).spec_markdown
     assert "## Ponytail" in on
 
+
+
+# ---- route ---------------------------------------------------------------------
+
+from promptbridge.render import pick_route  # noqa: E402
+
+
+def _route(task_type, files=(), cause=None, **extra):
+    slots = {"goal": sv("Change the thing."), **{k: sv(v) for k, v in extra.items()}}
+    if files:
+        slots["files"] = sv(list(files))
+    if cause:
+        slots["cause"] = sv(cause)
+    r = compile_spec(get_template(task_type), slots, load_locale("en")).route
+    return r["model_alias"], r["effort"]
+
+
+def test_route_rules():
+    assert _route("explain", scope="the auth flow") == (None, None)  # explain beats risk
+    assert _route("feature", behavior=["Add OAuth login"]) == ("opus", "xhigh")
+    assert _route("feature", files=["db/migrations/0042.py"]) == ("opus", "xhigh")
+    assert _route("bug_fix") == ("opus", "xhigh")  # unknown cause
+    assert _route("bug_fix", cause="Off-by-one in the pager.") == ("sonnet", "high")
+    assert _route("bug_fix", files=["a.py"], cause="Typo.") == ("sonnet", "high")
+    assert _route("test") == ("sonnet", "high")
+    assert _route("test", files=["a.py", "b.py", "c.py"]) == ("sonnet", "high")
+    assert _route("refactor", files=["a.py", "b.py", "c.py"]) == ("opus", "xhigh")
+    assert _route("refactor", files=["a.py"]) == ("sonnet", "medium")
+    assert _route("feature", files=["config.toml"]) == ("sonnet", "medium")
+    assert _route("feature") == ("opus", "high")  # 0 files = unknown size, not small
+    assert _route("feature", files=["a.py", "b.py", "c.py"]) == ("opus", "high")
+    assert _route("refactor") == ("sonnet", "medium")
+    r = compile_spec(get_template("feature"), {"goal": sv("x")}, load_locale("en")).route
+    assert r["model_id"] == "claude-opus-5-5" and r["reason"]
+
+
+def test_route_effort_capped_at_xhigh():
+    efforts = {pick_route(t, n, c, x)["effort"]
+               for t in ("explain", "bug_fix", "feature", "refactor", "test")
+               for n in (0, 1, 2, 3, 10) for c in (True, False) for x in ("", "delete production payment")}
+    assert efforts == {None, "medium", "high", "xhigh"}

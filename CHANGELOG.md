@@ -4,6 +4,11 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Added
+- `pb_compile` returns `route` = `{model_alias, model_id, effort, reason}`: the model and reasoning effort suggested for the agent that carries out the spec, picked by fixed rules from the task type, the number of files, and risk words (auth, security, payment, production, migration, delete). Effort never goes above `xhigh`; `explain` gets no new agent.
+- Optional `cause` slot on `bug_fix` (never asked): fill it when the root cause is already known.
+- `/spec` shows the route in the approval step, lets the user change it, and runs the spec in a new agent with that model and effort (Orca worker or Claude Code subagent), falling back to the current session when it cannot.
+
 ## [0.3.0]
 
 ### Added

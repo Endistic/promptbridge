@@ -36,6 +36,11 @@ slots:
     kind: text
     required: false
     risk: low
+  cause:
+    description: The root cause, only if the user or you already know it. Leave out when unknown.
+    kind: text
+    required: false
+    risk: low
   acceptance:
     description: How we know it is fixed.
     kind: list
@@ -52,6 +57,7 @@ sections:
   - {title: Where, slots: [location], style: paragraph}
   - {title: Steps to reproduce, slots: [repro], style: numbered}
   - {title: Error output, slots: [error_log], style: code}
+  - {title: Known cause, slots: [cause], style: paragraph}
   - {title: Constraints, slots: [constraints], style: bullets}
   - {title: Acceptance criteria, slots: [acceptance], style: checklist}
 instructions:

@@ -89,6 +89,8 @@ async def test_login_lockout_flow(repo):
         assert "Reply to the user in Thai" in comp["spec_markdown"]
         assert "Thai" in comp["summary_instruction"]
         assert comp["validation"]["missing_required"] == []
+        assert comp["route"] == {"model_alias": "opus", "model_id": "claude-opus-5-5", "effort": "xhigh",
+                                 "reason": "Touches a risky area ('auth')."}  # surface is /auth/login
 
         comp_pony = await call(c, "pb_compile", spec_id=sid, ponytail=True)
         assert "## Ponytail" in comp_pony["spec_markdown"]
@@ -103,6 +105,15 @@ async def test_login_lockout_flow(repo):
         assert lib["results"][0]["library_id"] == 1
         full = await call(c, "pb_library", library_id=1)
         assert "LoginAttemptService" in full["spec"]["spec"]
+
+
+async def test_explain_route_needs_no_new_agent():
+    async with connect(mcp) as c:
+        cap = await call(c, "pb_capture", raw_text="ช่วยอธิบายว่า auth flow ทำงานยังไง")
+        assert cap["task_type"] == "explain"
+        comp = await call(c, "pb_compile", spec_id=cap["spec_id"],
+                          slots={"goal": {"value_en": "Explain the auth flow.", "status": "stated"}})
+        assert comp["route"]["model_alias"] is None and comp["route"]["effort"] is None
 
 
 async def test_task_type_override_and_round_cap():

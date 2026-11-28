@@ -115,12 +115,42 @@ _env = Environment(undefined=StrictUndefined, keep_trailing_newline=False, trim_
 _tmpl = _env.from_string(_BASE)
 
 
+MODELS = {"sonnet": "claude-sonnet-5-5", "opus": "claude-opus-5-5"}
+# ponytail: substring match on English slot text, so "author" counts as auth; the user can change the route.
+_RISK = re.compile(r"\w*(auth|secur|payment|money|production|migrat|delet)\w*")
+
+
+def pick_route(task_type: str, n_files: int, has_cause: bool, text: str) -> dict:
+    """Model + effort for carrying out the spec. First match wins; effort never goes above xhigh."""
+    risk = _RISK.search(text.lower())
+    if task_type == "explain":
+        return {"model_alias": None, "model_id": None, "effort": None,
+                "reason": "Explaining needs no new agent; answer in the current session."}
+    if risk:
+        alias, effort, reason = "opus", "xhigh", f"Touches a risky area ({risk.group()!r})."
+    elif task_type == "bug_fix" and not has_cause:
+        alias, effort, reason = "opus", "xhigh", "Bug with an unknown cause; needs investigation."
+    elif task_type == "refactor" and n_files >= 3:
+        alias, effort, reason = "opus", "xhigh", f"Refactor across {n_files} files."
+    elif task_type in ("test", "bug_fix"):
+        alias, effort, reason = "sonnet", "high", ("Writing tests." if task_type == "test"
+                                                   else "Bug with a known cause.")
+    elif 1 <= n_files <= 2:
+        alias, effort, reason = "sonnet", "medium", f"Small change in {n_files} file(s)."
+    elif task_type == "feature":
+        alias, effort, reason = "opus", "high", "New feature of unknown or wide size."
+    else:
+        alias, effort, reason = "sonnet", "medium", "Routine change."
+    return {"model_alias": alias, "model_id": MODELS[alias], "effort": effort, "reason": reason}
+
+
 @dataclass
 class CompileResult:
     spec_markdown: str
     missing_required: list[str]
     assumptions: list[str]
     warnings: list[str] = field(default_factory=list)
+    route: dict = field(default_factory=dict)
 
 
 def _as_items(value) -> list[str]:
@@ -163,11 +193,12 @@ def compile_spec(
 
     # Resolve each slot to the items that will be printed.
     resolved: dict[str, list[str]] = {}
+    given: dict[str, list[str]] = {}  # only what the user or host wrote, for routing
     for name, spec in template.slots.items():
         sv = slots.get(name)
         state = effective(spec, sv)
         if state in ("stated", "inferred"):
-            items = _as_items(sv.value_en)  # type: ignore[union-attr]
+            items = given[name] = _as_items(sv.value_en)  # type: ignore[union-attr]
             if state == "inferred" and spec.risk in ("high", "medium") and name in title_of:
                 if title_of[name] not in inferred_titles:
                     inferred_titles.append(title_of[name])
@@ -217,4 +248,10 @@ def compile_spec(
         ponytail=_PONYTAIL_RULES if (ponytail_active(cwd) if ponytail is None else ponytail) else [],
     )
     md = re.sub(r"\n{3,}", "\n\n", md).strip() + "\n"
-    return CompileResult(md, missing_required, assumptions, warnings)
+    route = pick_route(
+        template.task_type,
+        len(given.get("files", [])),
+        bool(given.get("cause")),
+        " ".join(i for items in given.values() for i in items),
+    )
+    return CompileResult(md, missing_required, assumptions, warnings, route)

@@ -207,6 +207,8 @@ def pb_compile(
     Anything not confirmed becomes a visible Assumption in the spec. Show the user a short summary in
     their language (see summary_instruction) and ask them to approve, edit, or cancel before acting.
     Set ponytail=true/false to explicitly include/exclude the Ponytail section (auto-detected if omitted).
+    `route` suggests the model and effort for the agent that carries out the spec (model_alias null =
+    run in the current session); show it in the summary and let the user change it.
     """
     sess = store().get_session(spec_id)
     template = get_template(sess["task_type"])
@@ -236,6 +238,7 @@ def pb_compile(
             "assumptions": result.assumptions,
             "warnings": result.warnings,
         },
+        "route": result.route,
         "next_step": (
             "Show the summary and wait for approve/edit/cancel. On approve, carry out spec_markdown as your "
             "task. Afterwards call pb_save with the outcome (and final_spec if the user edited it)."

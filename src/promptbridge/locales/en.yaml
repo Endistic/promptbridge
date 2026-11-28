@@ -11,6 +11,7 @@ questions:
   location: Where does it happen — which page, endpoint, or command?
   repro: How can it be reproduced?
   error_log: Is there an error message? Paste it as-is.
+  cause: Do you already know what causes it? If so, describe it briefly.
   acceptance: How will we know it is done?
   behavior: What should the user or caller see and get?
   edge_cases: What should happen in unusual cases (empty input, API failure, limits)?

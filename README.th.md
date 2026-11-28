@@ -87,6 +87,21 @@ claude mcp add promptbridge -s user -- uvx --from ./promptbridge promptbridge
 
 `bug_fix` · `feature` · `refactor` · `test` · `explain` — แต่ละแบบมีข้อมูลที่ต้องมีต่างกัน (ดู `src/promptbridge/templates/*.yaml`) เพิ่ม type ใหม่ได้ด้วยไฟล์ YAML หนึ่งไฟล์
 
+## เลือก model ให้งาน
+
+`pb_compile` ส่ง `route` กลับมาด้วย: เลือก model และ effort จาก task type, จำนวนไฟล์ และคำเสี่ยง (auth, security, payment, production, migration, delete) `/spec` จะแสดงตอนขออนุมัติ เปลี่ยนได้ แล้วให้ agent ใหม่ที่ใช้ model/effort นั้นลงมือทำ
+
+| เงื่อนไข (ข้อแรกที่ตรง) | Model | Effort |
+| --- | --- | --- |
+| `explain` | ไม่สร้าง agent ใหม่ ตอบใน session เดิม | — |
+| มีคำเสี่ยง, `bug_fix` ที่ยังไม่รู้สาเหตุ, หรือ `refactor` 3 ไฟล์ขึ้นไป | Opus | xhigh |
+| `test` หรือ `bug_fix` ที่รู้สาเหตุแล้ว | Sonnet | high |
+| แก้ 1–2 ไฟล์ | Sonnet | medium |
+| `feature` | Opus | high |
+| อื่น ๆ | Sonnet | medium |
+
+Effort ไม่เกิน `xhigh`
+
 ## Glossary
 
 - **personal** — เก็บใน `~/.promptbridge/pb.db` ตามคุณไปทุกโปรเจกต์

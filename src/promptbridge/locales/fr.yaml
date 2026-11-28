@@ -12,6 +12,7 @@ questions:
   location: Où cela se produit-il ? Sur quelle page, quel endpoint ou quelle commande ?
   repro: Comment reproduire le problème ? (étapes)
   error_log: Y a-t-il un message d'erreur ? Collez-le tel quel.
+  cause: Connaissez-vous déjà la cause ? Si oui, décrivez-la brièvement.
   acceptance: Quand la tâche est-elle terminée ? Comment le vérifier ?
   behavior: Que doit voir et obtenir l'utilisateur ou l'appelant ?
   edge_cases: Que faire dans les cas inhabituels (entrée vide, panne d'API, limites dépassées) ?

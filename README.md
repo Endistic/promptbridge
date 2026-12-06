@@ -36,10 +36,9 @@ You need [uv](https://docs.astral.sh/uv/).
 # 1) Register the MCP server for all projects
 claude mcp add promptbridge -s user -- uvx promptbridge-mcp
 
-# 2) Install the /spec skill
-mkdir -p ~/.claude/skills/spec
-curl -fsSL https://raw.githubusercontent.com/Endistic/promptbridge/main/skills/spec/SKILL.md \
-  -o ~/.claude/skills/spec/SKILL.md
+# 2) Install the /spec skill (copies it to ~/.claude/skills/spec/SKILL.md)
+uvx promptbridge-mcp install-skill
+#    (or: curl -fsSL https://raw.githubusercontent.com/Endistic/promptbridge/main/skills/spec/SKILL.md --create-dirs -o ~/.claude/skills/spec/SKILL.md)
 
 # 3) In any project
 /spec ปุ่มบันทึกในหน้าโปรไฟล์กดแล้วขึ้น error 500

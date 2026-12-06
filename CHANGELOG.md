@@ -4,6 +4,14 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.5.0]
+
+### Added
+- `uvx promptbridge-mcp install-skill` copies the bundled `/spec` skill to `~/.claude/skills/spec/SKILL.md`. The wheel now ships `skills/spec/SKILL.md` (still the single source; the plugin and the raw GitHub URL keep working). `uvx promptbridge-mcp` with no arguments starts the MCP server as before.
+
+### Changed
+- One `spec` skill: the `promptbridge-spec` skill (stages, thinking modes, presets, language table, route, ponytail, plan-then-approve gate) is merged into `skills/spec/SKILL.md` together with the `/spec` rules it lacked (`cause` only when known, correcting `task_type`, never asking more than `pb_clarify` returned, always passing `cwd`). `skills/promptbridge-spec` is removed.
+
 ## [0.4.0]
 
 ### Added

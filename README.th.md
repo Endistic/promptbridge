@@ -33,10 +33,9 @@ Server ไม่เรียก LLM เอง จึงไม่มีค่า 
 # 1) ลงทะเบียน MCP server (ครั้งเดียว ใช้ได้ทุกโปรเจกต์)
 claude mcp add promptbridge -s user -- uvx promptbridge-mcp
 
-# 2) ติดตั้ง skill /spec
-mkdir -p ~/.claude/skills/spec
-curl -fsSL https://raw.githubusercontent.com/Endistic/promptbridge/main/skills/spec/SKILL.md \
-  -o ~/.claude/skills/spec/SKILL.md
+# 2) ติดตั้ง skill /spec (คัดลอกไปที่ ~/.claude/skills/spec/SKILL.md)
+uvx promptbridge-mcp install-skill
+#    (หรือ: curl -fsSL https://raw.githubusercontent.com/Endistic/promptbridge/main/skills/spec/SKILL.md --create-dirs -o ~/.claude/skills/spec/SKILL.md)
 
 # 3) เปิด Claude Code ในโปรเจกต์ไหนก็ได้ แล้วพิมพ์
 /spec ปุ่มบันทึกในหน้าโปรไฟล์กดแล้วขึ้น error 500

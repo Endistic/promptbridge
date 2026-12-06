@@ -8,9 +8,12 @@ templates, which questions to ask, the rendered spec, and memory.
 
 from __future__ import annotations
 
+from pathlib import Path
 from typing import Any, Literal, Optional
 
 import functools
+import shutil
+import sys
 
 try:  # MCP Python SDK 2.x
     from mcp.server.mcpserver import MCPServer as _Server
@@ -359,7 +362,21 @@ def stats() -> dict:
     return {"version": __version__, "outcomes": store().outcome_stats()}
 
 
+def install_skill() -> Path:
+    """Copy the bundled /spec skill to ~/.claude/skills/spec/SKILL.md."""
+    src = Path(__file__).parent / "skills" / "spec" / "SKILL.md"  # in the wheel (force-include)
+    if not src.exists():  # source checkout / editable install: the repo's skills/ folder
+        src = Path(__file__).resolve().parents[2] / "skills" / "spec" / "SKILL.md"
+    dest = Path.home() / ".claude" / "skills" / "spec" / "SKILL.md"
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(src, dest)
+    return dest
+
+
 def main() -> None:
+    if sys.argv[1:2] == ["install-skill"]:
+        print(f"Installed the /spec skill to {install_skill()}")
+        return
     mcp.run()
 
 
